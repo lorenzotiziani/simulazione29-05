@@ -2,12 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Tracking, TrackingResponse } from '../entities/Tracking';
+import { environment } from '../../envirorments/envirorment.prod';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TrackingService {
-  private readonly API_URL = 'http://localhost:3000/api';
+  private readonly API_URL = environment.apiUrl;;
 
   private http = inject(HttpClient);
 

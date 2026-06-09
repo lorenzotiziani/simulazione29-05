@@ -2,12 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Statistiche } from '../entities/Statistiche';
+import { environment } from '../../envirorments/envirorment.prod';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StatisticheService {
-  private readonly API_URL = 'http://localhost:3000/api';
+  private readonly API_URL = environment.apiUrl;;
 
   protected http = inject(HttpClient);
   protected router = inject(Router);
