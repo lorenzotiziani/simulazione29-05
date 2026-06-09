@@ -8,15 +8,15 @@ datasource db {
 }
 
 model TUtente {
-  id       Int     @id @default(autoincrement())
-  email    String
+  id       Int    @id @default(autoincrement())
+  email    String @unique
   password String
   nome     String
   cognome  String
-  isActive Boolean @default(false)
-  role     String  @default("USER")
 
   refreshTokens RefreshToken[]
+
+  @@map("Operatore")
 }
 
 model RefreshToken {
@@ -28,4 +28,36 @@ model RefreshToken {
   createdAt DateTime
 
   user TUtente @relation(fields: [userId], references: [id])
+}
+
+model Cliente {
+  id         Int    @id @default(autoincrement())
+  nominativo String
+  via        String
+  comune     String
+  provincia  String
+  telefono   String
+  email      String
+  note       String
+
+  consegne Consegna[]
+}
+
+model Consegna {
+  id             Int      @id @default(autoincrement())
+  chiaveConsegna String   @unique
+  clienteId      Int
+  dataRitiro     DateTime
+  dataConsegna   DateTime?
+  stato          Stato    @default(DA_RITIRARE)
+
+  cliente Cliente @relation(fields: [clienteId], references: [id])
+}
+
+enum Stato {
+  DA_RITIRARE
+  IN_DEPOSITO
+  IN_CONSEGNA
+  CONSEGNATA
+  IN_GIACENZA
 }
