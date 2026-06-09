@@ -1,0 +1,160 @@
+<div class="container mt-4">
+  <button class="btn btn-secondary mb-3" (click)="tornaIndietro()">
+    ← Indietro
+  </button>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="errore" class="alert alert-danger">
+    Errore nel caricamento della consegna.
+  </div>
+
+  <!-- CONTENT -->
+  <div *ngIf="consegna && !loading">
+    <div class="card shadow-sm">
+
+      <!-- HEADER -->
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Consegna #{{ consegna.id }}</h4>
+        <div>
+          <button class="btn btn-warning btn-sm me-2" (click)="abilitaModifica()">
+            ✏️ Modifica
+          </button>
+          <button class="btn btn-danger btn-sm" (click)="elimina()">
+            🗑️ Elimina
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+
+        <!-- ===== VIEW MODE ===== -->
+        <div *ngIf="!isEdit">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <small class="text-muted">Stato</small>
+              <div>
+                <span class="badge fs-6" [ngClass]="badgeStato(consegna.stato)">
+                  {{ labelStato(consegna.stato) }}
+                </span>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <small class="text-muted">Data ritiro</small>
+              <div><strong>{{ consegna.dataRitiro | date:'dd/MM/yyyy' }}</strong></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <small class="text-muted">Data consegna</small>
+              <div>
+                <strong *ngIf="consegna.dataConsegna">
+                  {{ consegna.dataConsegna | date:'dd/MM/yyyy' }}
+                </strong>
+                <span *ngIf="!consegna.dataConsegna" class="text-muted fst-italic">
+                  Non ancora consegnata
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK ACTIONS STATO -->
+          <hr>
+          <p class="text-muted small mb-2">Cambia stato rapidamente:</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-secondary btn-sm"
+                    [disabled]="consegna.stato === 'DA_RITIRARE'"
+                    (click)="cambiaStato('DA_RITIRARE')">
+              Da ritirare
+            </button>
+            <button class="btn btn-outline-danger btn-sm"
+                    [disabled]="consegna.stato === 'IN_DEPOSITO'"
+                    (click)="cambiaStato('IN_DEPOSITO')">
+              In deposito
+            </button>
+            <button class="btn btn-outline-success btn-sm"
+                    [disabled]="consegna.stato === 'IN_CONSEGNA'"
+                    (click)="cambiaStato('IN_CONSEGNA')">
+              In consegna
+            </button>
+            <button class="btn btn-outline-warning btn-sm"
+                    [disabled]="consegna.stato === 'IN_GIACENZA'"
+                    (click)="cambiaStato('IN_GIACENZA')">
+              In giacenza
+            </button>
+            <!-- CONSEGNATA — richiede data -->
+            <button class="btn btn-outline-primary btn-sm"
+                    [disabled]="consegna.stato === 'CONSEGNATA'"
+                    (click)="apriModaleConsegnata()">
+              Consegnata
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== EDIT MODE ===== -->
+        <!-- Solo clienteId, dataRitiro, dataConsegna → updateConsegna -->
+        <div *ngIf="isEdit">
+          <div class="mb-3">
+            <label class="form-label">Data ritiro</label>
+            <input type="date"
+                   class="form-control"
+                   [(ngModel)]="editModel.dataRitiro">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Data consegna</label>
+            <input type="date"
+                   class="form-control"
+                   [(ngModel)]="editModel.dataConsegna">
+            <div *ngIf="erroreDate" class="text-danger small mt-1">
+              {{ erroreDate }}
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-secondary" (click)="annullaModifica()">
+              Annulla
+            </button>
+            <button class="btn btn-primary" (click)="salva()">
+              Salva
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALE CONSEGNATA ===== -->
+<div #consegnataModal class="modal fade" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title">Data di consegna</h6>
+        <button class="btn-close" (click)="chiudiModaleConsegnata()"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">
+          Inserisci la data di consegna <span class="text-danger">*</span>
+        </label>
+        <input type="date"
+               class="form-control"
+               [(ngModel)]="dataConsegnataInput">
+        <div *ngIf="erroreModaleConsegnata" class="text-danger small mt-1">
+          {{ erroreModaleConsegnata }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm"
+                (click)="chiudiModaleConsegnata()">
+          Annulla
+        </button>
+        <button class="btn btn-primary btn-sm"
+                (click)="confermaCambioConsegnata()">
+          Conferma
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

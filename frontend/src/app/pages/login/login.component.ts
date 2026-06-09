@@ -54,7 +54,7 @@ export class LoginComponent {
 
     this.loginService.login(username, password).subscribe({
       next: () => {
-        this.router.navigate([this.requestedUrl ? this.requestedUrl : '/']);
+        this.router.navigate([this.requestedUrl ? this.requestedUrl : '/home']);
       },
       error: (err: Error) => {
         this.loginError = err.message;

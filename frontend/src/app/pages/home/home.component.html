@@ -1,37 +1,150 @@
-<h1>BENVENUTO NELLA HOME</h1>
+<div class="container mt-4">
 
-<button class="btn btn-danger mb-4" (click)="logout()">Logout</button>
-
-
-<div *ngIf="isGraph; else tableView">
-    <div style="display: block; max-width: 700px; margin: auto;">
-        <canvas baseChart
-                [data]="barChartData"
-                [options]="barChartOptions"
-                [type]="barChartType">
-        </canvas>
-        <button class="btn btn-primary mt-3" (click)="toggleView()">Show Table</button>
+  <!-- ================= FILTRI ================= -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header">
+      Filtri
     </div>
+
+    <div class="card-body">
+
+      <div class="row g-3">
+
+        <div class="col-md-4">
+          <label class="form-label">Dal</label>
+          <input type="date" class="form-control" [(ngModel)]="filtri.dal">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Al</label>
+          <input type="date" class="form-control" [(ngModel)]="filtri.al">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Stato</label>
+
+          <select class="form-select" [(ngModel)]="filtri.stato">
+            <option value="">Tutti</option>
+            <option value="DA_RITIRARE">Da ritirare</option>
+            <option value="IN_CONSEGNA">In consegna</option>
+            <option value="CONSEGNATA">Consegnata</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="btn btn-primary mt-3 w-100" (click)="applicaFiltri()">
+        Aggiorna dashboard
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ================= KPI ================= -->
+  <div class="row mb-4">
+
+    <div class="col-md-6">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h2>{{ numeroConsegne }}</h2>
+          <p class="mb-0">Consegne totali</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h2>
+            {{
+              tempoMedioConsegnaOre !== null
+                ? (tempoMedioConsegnaOre + ' h')
+                : '-'
+            }}
+          </h2>
+          <p class="mb-0">Tempo medio consegna</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= STATI ================= -->
+  <div class="row mb-4">
+
+    <div class="col-md-4">
+      <div class="card border-warning shadow-sm">
+        <div class="card-body text-center">
+          <h2>{{ cardStati['DA_RITIRARE'] || 0 }}</h2>
+          <p>Da ritirare</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-primary shadow-sm">
+        <div class="card-body text-center">
+          <h2>{{ cardStati['IN_CONSEGNA'] || 0 }}</h2>
+          <p>In consegna</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-success shadow-sm">
+        <div class="card-body text-center">
+          <h2>{{ cardStati['CONSEGNATA'] || 0 }}</h2>
+          <p>Consegnate</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= LISTA CONSEGNE ================= -->
+  <div class="row">
+
+    <div
+      class="col-md-4 mb-3"
+      *ngFor="let consegna of consegne">
+
+      <div
+        class="card shadow-sm h-100"
+        style="cursor:pointer"
+        (click)="vaiADettaglio(consegna.id)">
+
+        <div class="card-body">
+
+          <h5 class="card-title">
+            Consegna #{{ consegna.id }}
+          </h5>
+
+          <p>
+            <strong>Stato:</strong>
+            {{ consegna.stato }}
+          </p>
+
+          <p>
+            <strong>Ritiro:</strong>
+            {{ consegna.dataRitiro | date:'dd/MM/yyyy' }}
+          </p>
+
+          <p *ngIf="consegna.dataConsegna">
+            <strong>Consegna:</strong>
+            {{ consegna.dataConsegna | date:'dd/MM/yyyy' }}
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- EMPTY -->
+  <div *ngIf="consegne.length === 0" class="alert alert-info mt-3">
+    Nessuna consegna trovata
+  </div>
 
 </div>
-
-<ng-template #tableView>
-    <div style="display: block;max-width: 700px; margin: auto;">
-        <table class="table table-striped table-bordered">
-            <thead class="table-dark">
-            <tr>
-                <th>Mese</th>
-                <th>Vendite</th>
-            </tr>
-            </thead>
-            <tbody>
-            <!-- We loop through the labels and use the index 'i' to get the data -->
-            <tr *ngFor="let label of barChartData.labels; let i = index">
-                <td>{{ label }}</td>
-                <td>{{ barChartData.datasets[0].data[i] }}</td>
-            </tr>
-            </tbody>
-        </table>
-        <button class="btn btn-primary mt-3" (click)="toggleView()">Show Graph</button>
-    </div>
-</ng-template>

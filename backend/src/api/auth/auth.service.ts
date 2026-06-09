@@ -25,15 +25,13 @@ export class AuthService {
       password: hashedPassword,
       nome: data.nome,
       cognome: data.cognome,
-      role: data.role,
-      isActive: false
     });
 
 
     const { password, ...userWithoutPassword } = user;
 
     return {
-      message: 'Registrazione completata. Controlla la tua email per attivare l\'account.',
+      message: 'Registrazione completata.',
       user: userWithoutPassword
     };
   }
@@ -45,9 +43,6 @@ export class AuthService {
       throw new UnauthorizedError('Credenziali non valide');
     }
 
-    if (!user.isActive) {
-      throw new UnauthorizedError('Account non attivato. Controlla la tua email.');
-    }
 
     const isValidPassword = await bcrypt.compare(data.password, user.password);
     if (!isValidPassword) {
@@ -98,11 +93,6 @@ export class AuthService {
       throw new UnauthorizedError('Utente non trovato');
     }
 
-    if (!user.isActive) {
-      await RefreshTokenModel.revokeByUserId(user.id);
-      throw new UnauthorizedError('Account disattivato');
-    }
-
     await RefreshTokenModel.revokeByToken(token);
 
 
@@ -128,7 +118,6 @@ export class AuthService {
     const payload: JwtPayload = {
       userId: user.id,
       email: user.email,
-      role: user.role!
     };
 
     const accessTokenOptions: jwt.SignOptions = {

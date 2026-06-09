@@ -1,0 +1,313 @@
+// ── Tokens (Light theme inspired by the container style) ─────────────
+$bg-nav:        #ffffff;
+$border-light:  #e6e4f0;
+$text-primary:  #1e1b4b;
+$text-secondary:#4b5563;
+$accent:        #5b5bd6;          // viola/indaco come pulsante primario
+$accent-dk:     #4f46e5;
+$danger:        #b91c1c;
+$hover-bg:      rgba(79, 70, 229, 0.06);
+$shadow-sm:     0 4px 12px rgba(30, 27, 75, 0.04), 0 1px 2px rgba(30, 27, 75, 0.02);
+$shadow-drawer: 0 10px 25px rgba(30, 27, 75, 0.08);
+$radius-md:     10px;
+$radius-lg:     14px;
+$h:             64px;
+
+// ── Host ────────────────────────────────────────────────────────────
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+// ── Barra (stile card-like) ─────────────────────────────────────────
+.navbar {
+  height: $h;
+  background: $bg-nav;
+  border-bottom: 1px solid $border-light;
+  box-shadow: $shadow-sm;
+}
+
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  height: 100%;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  position: relative;
+}
+
+// ── Logo ────────────────────────────────────────────────────────────
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  flex-shrink: 0;
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: $accent;
+    border-radius: $radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    transition: transform 0.15s;
+  }
+
+  .logo-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $text-primary;
+    letter-spacing: -0.3px;
+  }
+
+  &:hover .logo-icon {
+    transform: rotate(-6deg) scale(1.05);
+    background: $accent-dk;
+  }
+}
+
+// ── Desktop links (operatore) ────────────────────────────────────────
+.nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: $radius-md;
+  color: $text-secondary;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: color 0.15s, background 0.15s;
+
+  i { font-size: 0.95rem; }
+
+  &:hover {
+    color: $text-primary;
+    background: $hover-bg;
+  }
+
+  &.active {
+    color: $accent;
+    background: rgba($accent, 0.08);
+  }
+}
+
+// ── Guest links ──────────────────────────────────────────────────────
+.nav-guest {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// ── Operatore destra ────────────────────────────────────────────────
+.nav-operator-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// ── Pulsanti (stile coerente con .btn-primary e .btn-ghost del form) ─
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 1rem;
+  border-radius: $radius-md;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+
+  i { font-size: 0.9rem; }
+
+  &--ghost {
+    color: $accent;
+    background: transparent;
+    border-color: #d6d3f0;
+
+    &:hover {
+      background: $hover-bg;
+      border-color: #b9b7e0;
+      color: $accent-dk;
+    }
+  }
+
+  &--primary {
+    color: white;
+    background: $accent;
+    border: none;
+
+    &:hover {
+      background: $accent-dk;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+      transform: translateY(-1px);
+    }
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  &--danger {
+    color: $danger;
+    background: transparent;
+    border-color: #d6d3f0;
+
+    &:hover {
+      color: darken($danger, 8%);
+      border-color: rgba($danger, 0.4);
+      background: rgba($danger, 0.05);
+    }
+  }
+}
+
+// ── Hamburger (mobile) ───────────────────────────────────────────────
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid #d6d3f0;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  span {
+    display: block;
+    height: 2px;
+    background: $text-secondary;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  &:hover {
+    border-color: #b9b7e0;
+    span { background: $text-primary; }
+  }
+}
+
+// hamburger → X quando aperto
+.navbar.nav-open .nav-hamburger {
+  span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
+
+// ── Mobile drawer (stile foglio bianco con ombra) ────────────────────
+.nav-drawer {
+  display: none;
+  position: absolute;
+  top: calc(#{$h} - 1px);
+  left: 0;
+  right: 0;
+  background: $bg-nav;
+  border-top: 1px solid $border-light;
+  border-bottom: 1px solid $border-light;
+  box-shadow: $shadow-drawer;
+  padding: 0.75rem 1rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+
+  &.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: $radius-md;
+  color: $text-secondary;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.15s;
+
+  i { font-size: 1rem; }
+
+  &:hover { 
+    color: $text-primary; 
+    background: $hover-bg; 
+  }
+  &.active { 
+    color: $accent; 
+    background: rgba($accent, 0.08); 
+  }
+}
+
+.drawer-divider {
+  height: 1px;
+  background: $border-light;
+  margin: 0.5rem 0;
+}
+
+.drawer-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: $radius-md;
+  background: transparent;
+  border: none;
+  color: $danger;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.15s;
+
+  i { font-size: 1rem; }
+
+  &:hover { 
+    background: rgba($danger, 0.05); 
+    color: darken($danger, 8%);
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .nav-links       { display: none; }
+  .nav-hamburger   { display: flex; }
+  .nav-drawer      { display: flex; }
+
+  // su mobile nascondi testo del bottone logout, tieni solo icona hamburger
+  .nav-operator-actions .nav-btn--danger span { display: none; }
+  .nav-operator-actions .nav-btn--danger {
+    padding: 0.4rem 0.6rem;
+  }
+}

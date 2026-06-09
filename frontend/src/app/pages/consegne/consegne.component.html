@@ -1,0 +1,135 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Consegne</h2>
+    <button class="btn btn-success" (click)="apriModale()">
+      + Nuova Consegna
+    </button>
+  </div>
+
+  <!-- ================= FILTRI ================= -->
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <select class="form-select"
+              [(ngModel)]="filtri.stato"
+              (change)="applicaFiltri()">
+        <option value="">Tutti gli stati</option>
+        <option value="DA_RITIRARE">Da ritirare</option>
+        <option value="IN_DEPOSITO">In Deposito</option>
+        <option value="IN_CONSEGNA">In Consegna</option>
+        <option value="CONSEGNATA">Consegnata</option>
+        <option value="IN_GIACENZA">In Giacenza</option>
+      </select>
+    </div>
+
+    <!-- RICERCA CLIENTE con autocomplete -->
+    <div class="col-md-4 position-relative">
+      <input class="form-control"
+             type="text"
+             placeholder="Cerca cliente per nominativo..."
+             [(ngModel)]="ricercaNominativo"
+             (input)="onRicercaInput()"
+             (blur)="chiudiSuggerimenti()"
+             autocomplete="off">
+
+      <!-- Feedback cliente selezionato -->
+      <small *ngIf="clienteSelezionatoFiltro" class="text-success d-block mt-1">
+        ✓ {{ clienteSelezionatoFiltro.nominativo }}
+        <span class="ms-2 text-muted" style="cursor:pointer" (mousedown)="pulisciFiltroCliente()">✕ rimuovi</span>
+      </small>
+      <small *ngIf="ricercaNominativo && !clienteSelezionatoFiltro && suggerimentiVisibili.length === 0"
+             class="text-danger d-block mt-1">
+        Nessun cliente trovato
+      </small>
+
+      <!-- Dropdown suggerimenti -->
+      <ul *ngIf="suggerimentiVisibili.length > 0"
+          class="list-group position-absolute w-100 shadow"
+          style="z-index:1050; top:100%; max-height:200px; overflow-y:auto">
+        <li *ngFor="let c of suggerimentiVisibili"
+            class="list-group-item list-group-item-action"
+            style="cursor:pointer"
+            (mousedown)="selezionaClienteFiltro(c)">
+          {{ c.nominativo }}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================= LISTA ================= -->
+  <div class="row">
+    <div class="col-md-4 mb-3" *ngFor="let c of consegne">
+      <div class="card shadow-sm h-100"
+           style="cursor:pointer"
+           (click)="dettaglio(c.id!)">
+        <div class="card-body">
+          <h5>Consegna #{{ c.id }}</h5>
+          <p class="mb-1"><strong>Cliente:</strong> {{ getNominativo(c.clienteId) }}</p>
+          <p class="mb-1"><strong>Stato:</strong> {{ c.stato }}</p>
+          <p class="mb-0"><strong>Ritiro:</strong> {{ c.dataRitiro | date:'dd/MM/yyyy' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="consegne.length === 0" class="col-12 text-muted text-center py-4">
+      Nessuna consegna trovata.
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALE ================= -->
+<div #consegnaModal class="modal fade" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nuova Consegna</h5>
+        <button class="btn-close" (click)="chiudiModale()"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- SELEZIONE CLIENTE nella modale -->
+        <label class="form-label">Cliente</label>
+        <div class="position-relative mb-3">
+          <input class="form-control"
+                 type="text"
+                 placeholder="Cerca cliente..."
+                 [(ngModel)]="ricercaModale"
+                 (input)="onRicercaModaleInput()"
+                 (blur)="chiudiSuggerimentiModale()"
+                 autocomplete="off">
+
+          <small *ngIf="clienteSelezionatoModale" class="text-success d-block mt-1">
+            ✓ {{ clienteSelezionatoModale.nominativo }}
+          </small>
+          <small *ngIf="ricercaModale && !clienteSelezionatoModale && suggerimentiModale.length === 0"
+                 class="text-danger d-block mt-1">
+            Nessun cliente trovato
+          </small>
+
+          <ul *ngIf="suggerimentiModale.length > 0"
+              class="list-group position-absolute w-100 shadow"
+              style="z-index:1060; top:100%; max-height:180px; overflow-y:auto">
+            <li *ngFor="let c of suggerimentiModale"
+                class="list-group-item list-group-item-action"
+                style="cursor:pointer"
+                (mousedown)="selezionaClienteModale(c)">
+              {{ c.nominativo }}
+            </li>
+          </ul>
+        </div>
+
+        <label class="form-label">Data ritiro</label>
+        <input class="form-control"
+               type="datetime-local"
+               [(ngModel)]="nuovaConsegna.dataRitiro">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="chiudiModale()">Annulla</button>
+        <button class="btn btn-primary"
+                [disabled]="!clienteSelezionatoModale"
+                (click)="salva()">
+          Salva
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

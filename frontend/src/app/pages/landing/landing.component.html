@@ -1,0 +1,87 @@
+<div class="container mt-5 pt-3">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <!-- Form di tracking -->
+      <div class="border rounded mb-4">
+        <form [formGroup]="trackingForm" (ngSubmit)="onSubmit()" novalidate>
+          <h3 class="text-center mb-4" style="color: #1e1b4b; font-weight: 600;">
+            Traccia la tua spedizione
+          </h3>
+
+          <div class="mb-3">
+            <label for="chiaveConsegna" class="form-label">Chiave di tracking</label>
+            <input
+              type="text"
+              id="chiaveConsegna"
+              class="form-control"
+              formControlName="chiaveConsegna"
+              placeholder="es. TRK-123456"
+              [class.is-invalid]="trackingForm.get('chiaveConsegna')?.invalid && trackingForm.get('chiaveConsegna')?.touched"
+            />
+            <div class="text-danger" *ngIf="trackingForm.get('chiaveConsegna')?.invalid && trackingForm.get('chiaveConsegna')?.touched">
+              La chiave di tracking è obbligatoria.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="dataRitiro" class="form-label">Data di ritiro</label>
+            <input
+              type="date"
+              id="dataRitiro"
+              class="form-control"
+              formControlName="dataRitiro"
+              [class.is-invalid]="trackingForm.get('dataRitiro')?.invalid && trackingForm.get('dataRitiro')?.touched"
+            />
+            <div class="text-danger" *ngIf="trackingForm.get('dataRitiro')?.invalid && trackingForm.get('dataRitiro')?.touched">
+              <span *ngIf="trackingForm.get('dataRitiro')?.errors?.['required']">La data di ritiro è obbligatoria.</span>
+              <span *ngIf="trackingForm.get('dataRitiro')?.errors?.['dateFormat']">Formato data non valido (usa YYYY-MM-DD).</span>
+            </div>
+          </div>
+
+          <div class="alert alert-danger mt-2" *ngIf="errorMessage" style="font-size: 0.85rem;">
+            {{ errorMessage }}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 mt-2" [disabled]="isLoading">
+            <span *ngIf="!isLoading">Traccia spedizione</span>
+            <span *ngIf="isLoading">Ricerca in corso...</span>
+          </button>
+
+          <div class="text-center mt-4">
+            <p style="font-size: 0.8rem; color: #6c757d;">
+              Inserisci la chiave e la data di ritiro fornite dal corriere.
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Card risultato (visibile solo dopo risposta positiva) -->
+      <div *ngIf="trackingResult" class="border rounded" style="background-color: #ffffff; animation: fadeIn 0.35s ease-out;">
+        <div class="p-4">
+          <h4 class="text-center mb-3" style="color: #1e1b4b; font-weight: 600;">
+            📦 Stato della spedizione
+          </h4>
+          <div class="mb-2">
+            <strong>Stato:</strong>
+            <span class="badge" [ngClass]="getStatoClass(trackingResult.stato)" style="font-size: 0.85rem; padding: 6px 12px;">
+              {{ getStatoLabel(trackingResult.stato) }}
+            </span>
+          </div>
+          <div class="mb-2">
+            <strong>Data ritiro richiesta:</strong>
+            <span>{{ trackingResult.dataRitiro | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="mb-2">
+            <strong>Data consegna:</strong>
+            <span *ngIf="trackingResult.dataConsegna; else nonConsegnato">
+              {{ trackingResult.dataConsegna | date:'dd/MM/yyyy' }}
+            </span>
+            <ng-template #nonConsegnato>
+              <span class="text-muted">Non ancora consegnato</span>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
